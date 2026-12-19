@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JurnalFlow — Daily Journal & Habit Studio</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: rgba(17, 23, 38, 0.86);
+      --surface-2: rgba(27, 36, 58, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --radius: 20px;
+      --glow: 0 20px 60px rgba(99, 102, 241, 0.16);
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-2: #eef2f8;
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #64748b;
+      --glow: 0 14px 36px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, 0.24), transparent 60%),
+        radial-gradient(700px 450px at 95% 0%, rgba(34, 211, 238, 0.16), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 18px 16px 84px; }
+
+    /* Glass Header */
+    .nav {
+      position: sticky; top: 12px; z-index: 40;
+      backdrop-filter: blur(16px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: var(--glow);
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 900; color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+    }
+    .pill {
+      font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+    .pill-pro {
+      background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; border: none;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button {
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      padding: 8px 13px; cursor: pointer; transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    button:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-grad {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: #fff; border: none; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px;
+    }
+    .tab { background: transparent; color: var(--muted); white-space: nowrap; }
+    .tab.active {
+      background: var(--surface); color: var(--text); border-color: rgba(99,102,241,0.45);
+      box-shadow: var(--glow);
+    }
+
+    /* Bento Grid */
+    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .c12 { grid-column: span 12; }
+    .c8 { grid-column: span 8; }
+    .c7 { grid-column: span 7; }
+    .c5 { grid-column: span 5; }
+    .c4 { grid-column: span 4; }
+    @media (max-width: 860px) { .c8, .c7, .c5, .c4 { grid-column: span 12; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--glow);
+    }
+    .hero-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      background:
+        linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(34, 211, 238, 0.09)),
+        var(--surface);
+    }
+    .hero-title { font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.02em; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .kpi { font-size: 1.85rem; font-weight: 800; margin-top: 6px; }
+
+    .bar-bg { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 10px; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--success)); transition: width 0.35s ease; }
+
+    /* Inputs */
+    input, textarea, select {
+      width: 100%; font-family: inherit; font-size: 0.9rem;
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 86px; resize: vertical; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* Items */
+    .item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .done { text-decoration: line-through; opacity: 0.55; }
+    .tag {
+      display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14); color: var(--accent-2); margin-right: 5px;
+    }
+
+    /* Shareable Recap Card */
+    .recap-box {
+      border-radius: 20px; padding: 18px;
+      background: linear-gradient(145deg, #1e1b4b, #0f172a 55%, #083344);
+      color: #fff; border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    /* Heatmap */
+    .hm-wrap { position: relative; overflow: hidden; border-radius: 14px; }
+    .hm { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
+    .cell { aspect-ratio: 1; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+    .l1 { background: rgba(99, 102, 241, 0.28); }
+    .l2 { background: rgba(99, 102, 241, 0.55); }
+    .l3 { background: rgba(34, 211, 238, 0.75); }
+    .l4 { background: #10b981; }
+    .blur { filter: blur(6px); pointer-events: none; }
+    .lock {
+      inset: 0; position: absolute;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      background: rgba(7, 9, 15, 0.58); color: #fff; text-align: center; padding: 16px;
+    }
+
+    /* Pricing */
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .pcard { background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; padding: 22px; }
+    .pcard.pro { border: 2px solid var(--accent); background: var(--surface); }
+    .price { font-size: 2.1rem; font-weight: 900; margin: 10px 0; }
+    .pcard ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 14px 0 18px; font-size: 0.9rem; }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; max-width: 440px; width: 100%; padding: 22px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,0.16);
+      padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; display: none; z-index: 200;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <div class="brand">
+        <div class="logo">JF</div>
+        <div>
+          <div style="font-weight:800;">JurnalFlow <span id="planPill" class="pill">FREE</span></div>
+          <div id="syncStatus" class="muted" style="font-size:0.74rem;">Mode Demo (Lokal)</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="authBtn" class="btn-sm" onclick="openModal('authModal')">🔐 Login / Cloud</button>
+        <button id="themeBtn" class="btn-sm">☀️ Light</button>
+        <button class="btn-grad btn-sm" onclick="openModal('quickModal')">⚡ 2-Min Check-in</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="dash">✨ Studio</button>
+      <button class="tab" data-tab="journal">📓 Jurnal</button>
+      <button class="tab" data-tab="analytics">🔥 Heatmap</button>
+      <button class="tab" data-tab="books">📚 Buku</button>
+      <button class="tab" data-tab="pricing">💎 Pro Rp10k</button>
+    </nav>
+
+    <!-- STUDIO -->
+    <section id="dash" class="section active">
+      <div class="bento">
+        <div class="c12 card hero-banner">
+          <div>
+            <span class="pill pill-pro">FOUNDER ACCESS • 100% GRATIS MULAI</span>
+            <h1 id="greet" class="hero-title" style="margin-top:8px;">Bangun streak harian tanpa ribet.</h1>
+            <p id="dateLabel" class="muted"></p>
+          </div>
+          <div style="min-width:220px;">
+            <div class="row" style="justify-content:space-between;">
+              <span class="muted">Skor Hari Ini</span>
+              <strong id="pctText">0%</strong>
+            </div>
+            <div class="bar-bg"><div id="pctBar" class="bar-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="c4 card"><div class="muted">Streak Aktif</div><div id="kpiStreak" class="kpi">7d 🔥</div></div>
+        <div class="c4 card"><div class="muted">Kebiasaan Selesai</div><div id="kpiHabits" class="kpi">0/0</div></div>
+        <div class="c4 card"><div class="muted">Entri Jurnal</div><div id="kpiJournals" class="kpi">0</div></div>
+
+        <div class="c7 card">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+            <h2 style="font-size:1.05rem;">✅ Kebiasaan Hari Ini</h2>
+            <span id="habitCap" class="muted">Free: maks 5</span>
+          </div>
+          <div id="habitList"></div>
+          <form id="habitForm" class="row" style="margin-top:10px;">
+            <input id="hName" placeholder="Kebiasaan (mis. Lari pagi)" style="flex:2;min-width:140px;" required />
+            <input id="hTarget" type="number" value="20" min="1" style="width:76px;" />
+            <input id="hUnit" value="mnt" style="width:82px;" />
+            <button class="btn-grad" type="submit">+ Tambah</button>
+          </form>
+        </div>
+
+        <div class="c5 card">
+          <h2 style="font-size:1.05rem;margin-bottom:10px;">📲 Kartu Rekap (Siap Story)</h2>
+          <div class="recap-box">
+            <div style="font-size:0.75rem;opacity:0.8;">JURNALFLOW WEEKLY VIBE</div>
+            <div id="recapHeadline" style="font-size:1.3rem;font-weight:800;margin:6px 0;">7 Hari Konsisten 🔥</div>
+            <div id="recapSub" style="font-size:0.88rem;opacity:0.9;">Baca buku, olahraga & jurnal tersimpan rapi.</div>
+          </div>
+          <button class="btn-sm" style="margin-top:10px;width:100%;" onclick="copyRecap()">📋 Salin Teks Rekap Story</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNAL -->
+    <section id="journal" class="section">
+      <div class="bento">
+        <div class="c5 card">
+          <h2 style="font-size:1.05rem;margin-bottom:12px;">✍️ Tulis Jurnal</h2>
+          <form id="journalForm">
+            <div class="field"><label>Tanggal</label><input type="date" id="jDate" required /></div>
+            <div class="field"><label>Mood</label>
+              <select id="jMood">
+                <option>🔥 Semangat</option><option selected>😊 Baik</option>
+                <option>😐 Biasa</option><option>😔 Lelah</option>
+              </select>
+            </div>
+            <div class="field"><label>1 Highlight</label><input id="jHigh" placeholder="Hal terbaik hari ini..." required /></div>
+            <div class="field"><label>Tag (koma)</label><input id="jTags" placeholder="baca, olahraga, fokus" /></div>
+            <div class="field"><label>Catatan</label><textarea id="jBody" placeholder="Refleksi singkat..."></textarea></div>
+            <button class="btn-grad" style="width:100%;" type="submit">Simpan Jurnal</button>
+          </form>
+        </div>
+        <div class="c7 card">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+            <h2 style="font-size:1.05rem;">🗂️ Riwayat</h2>
+            <div class="row">
+              <button class="btn-sm" onclick="exportData('json')">JSON</button>
+              <button class="btn-sm" onclick="exportData('csv')">CSV</button>
+            </div>
+          </div>
+          <div id="journalList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="analytics" class="section">
+      <div class="card">
+        <h2 style="font-size:1.1rem;margin-bottom:6px;">🔥 Heatmap Konsistensi (84 Hari)</h2>
+        <p class="muted" style="margin-bottom:14px;">Preview gratis terkunci; paket Pro membuka analitik penuh.</p>
+        <div class="hm-wrap">
+          <div id="hmGrid" class="hm"></div>
+          <div id="hmLock" class="lock">
+            <div style="font-weight:800;font-size:1.05rem;">🔒 Fitur Pro Rp10.000/bulan</div>
+            <button class="btn-grad" onclick="goTab('pricing')">Lihat Paket Pro</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKS -->
+    <section id="books" class="section">
+      <div class="bento">
+        <div class="c4 card">
+          <h2 style="font-size:1.05rem;margin-bottom:12px;">➕ Tambah Buku</h2>
+          <form id="bookForm">
+            <div class="field"><label>Judul</label><input id="bTitle" required /></div>
+            <div class="field"><label>Penulis</label><input id="bAuthor" required /></div>
+            <div class="row field">
+              <div style="flex:1;"><label>Halaman</label><input id="bCur" type="number" value="0" min="0" /></div>
+              <div style="flex:1;"><label>Total</label><input id="bTot" type="number" value="250" min="1" /></div>
+            </div>
+            <div class="field"><label>Catatan Inti</label><textarea id="bNote"></textarea></div>
+            <button class="btn-grad" style="width:100%;" type="submit">Simpan Buku</button>
+          </form>
+        </div>
+        <div class="c8 card"><h2 style="font-size:1.05rem;margin-bottom:12px;">📚 Reading Shelf</h2><div id="bookList"></div></div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="section">
+      <div class="card">
+        <div style="text-align:center;max-width:540px;margin:0 auto 20px;">
+          <span class="pill pill-pro">RP10.000 / BULAN</span>
+          <h2 style="font-size:1.6rem;margin-top:8px;">Upgrade Saat Sudah Merasa Cocok</h2>
+          <p class="muted">Hosting & domain 100% gratis di GitHub Pages. Pembayaran awal bisa pakai QRIS manual + konfirmasi email akun.</p>
+        </div>
+        <div class="pricing">
+          <div class="pcard">
+            <h3>Gratis</h3>
+            <div class="price">Rp0</div>
+            <ul><li>✅ Maks 5 kebiasaan</li><li>✅ Jurnal & mood</li><li>✅ Reading Shelf</li><li>❌ Heatmap penuh & Export</li></ul>
+          </div>
+          <div class="pcard pro">
+            <h3>Pro Creator</h3>
+            <div class="price">Rp10k <span class="muted" style="font-size:0.9rem;">/ bln</span></div>
+            <ul><li>✅ Unlimited kebiasaan</li><li>✅ Heatmap & analitik penuh</li><li>✅ Export JSON & CSV</li><li>✅ Sinkronisasi akun Supabase</li></ul>
+            <button class="btn-grad" style="width:100%;" onclick="openModal('payModal')">Bayar QRIS / Konfirmasi Aktivasi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 2-Min Modal -->
+  <div id="quickModal" class="modal-bg">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <strong>⚡ Check-in 2 Menit</strong><button class="btn-sm" onclick="closeModal('quickModal')">✕</button>
+      </div>
+      <form id="quickForm">
+        <div class="field"><label>1 hal yang selesai hari ini</label><input id="qText" placeholder="Contoh: Baca 10 halaman" required /></div>
+        <button class="btn-grad" style="width:100%;" type="submit">Simpan & Jaga Streak</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-bg">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <strong>🔐 Login Cloud (Supabase)</strong><button class="btn-sm" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:10px;">Isi URL & Anon Key di kode untuk mengaktifkan login sungguhan.</p>
+      <div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="kamu@email.com" /></div>
+      <div class="field"><label>Password</label><input id="authPass" type="password" placeholder="minimal 6 karakter" /></div>
+      <div class="row">
+        <button class="btn-grad" style="flex:1;" onclick="signInCloud()">Masuk</button>
+        <button style="flex:1;" onclick="signUpCloud()">Daftar</button>
+      </div>
+      <button id="signOutBtn" class="btn-sm" style="width:100%;margin-top:10px;display:none;" onclick="signOutCloud()">Keluar</button>
+    </div>
+  </div>
+
+  <!-- Pay Modal -->
+  <div id="payModal" class="modal-bg">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <strong>💳 Aktivasi Pro (Rp10.000/bln)</strong><button class="btn-sm" onclick="closeModal('payModal')">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:12px;">1. Scan QRIS / transfer Rp10.000 (tempel gambar QRIS-mu di sini saat rilis).<br>2. Kirim bukti + <b>email akun Supabase</b> ke admin.<br>3. Admin mengaktifkan <code>is_pro = true</code> di Supabase.</p>
+      <button class="btn-sm" style="width:100%;" onclick="closeModal('payModal')">Mengerti</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // GANTI DENGAN MILIKMU SENDIRI (opsional; kosong = mode demo lokal)
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+
+    const supabase = (SUPABASE_URL && SUPABASE_ANON_KEY)
+      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const KEY = "jurnalflow_fyp_v1";
+    const today = new Date().toISOString().split("T")[0];
+
+    const seed = {
+      theme: "dark", isPro: false, streak: 7, user: null,
+      habits: [
+        { id: 1, name: "Baca Buku", target: 20, unit: "hlm", progress: 15, done: false },
+        { id: 2, name: "Olahraga", target: 30, unit: "mnt", progress: 30, done: true },
+        { id: 3, name: "Fokus Kerja/Kuliah", target: 60, unit: "mnt", progress: 60, done: true }
+      ],
+      journals: [{ id: 1, date: today, mood: "🔥 Semangat", highlight: "Konsisten 20 menit baca & olahraga.", tags: ["streak"], content: "Mulai terasa ritmenya." }],
+      books: [{ id: 1, title: "Atomic Habits", author: "James Clear", current: 140, total: 320, note: "Sistem kecil tiap hari." }]
+    };
+
+    let state = JSON.parse(localStorage.getItem(KEY)) || seed;
+    const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2500); };
+
+    window.openModal = (id) => document.getElementById(id).classList.add("open");
+    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+    window.goTab = (id) => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === id));
+    };
+
+    async function loadCloudProfile() {
+      if (!supabase) return;
+      const { data: { user } } = await supabase.auth.getUser();
+      state.user = user || null;
+      document.getElementById("signOutBtn").style.display = user ? "block" : "none";
+      document.getElementById("syncStatus").textContent = user ? `Cloud: ${user.email}` : "Cloud siap (belum login)";
+      if (user) {
+        const { data } = await supabase.from("profiles").select("is_pro, streak").eq("id", user.id).single();
+        if (data) { state.isPro = !!data.is_pro; state.streak = data.streak ?? state.streak; }
+      }
+    }
+
+    window.signInCloud = async () => {
+      if (!supabase) return toast("Isi SUPABASE_URL & ANON_KEY dulu.");
+      const email = authEmail.value.trim(), password = authPass.value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return toast(error.message);
+      closeModal("authModal"); await loadCloudProfile(); render(); toast("Berhasil masuk!");
+    };
+    window.signUpCloud = async () => {
+      if (!supabase) return toast("Isi SUPABASE_URL & ANON_KEY dulu.");
+      const email = authEmail.value.trim(), password = authPass.value;
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) return toast(error.message);
+      toast("Cek email untuk verifikasi akun.");
+    };
+    window.signOutCloud = async () => {
+      if (!supabase) return;
+      await supabase.auth.signOut(); state.user = null; state.isPro = false;
+      closeModal("authModal"); await loadCloudProfile(); render(); toast("Keluar.");
+    };
+
+    function render() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      themeBtn.textContent = state.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+      dateLabel.textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+      const pill = document.getElementById("planPill");
+      pill.textContent = state.isPro ? "PRO" : "FREE";
+      pill.className = state.isPro ? "pill pill-pro" : "pill";
+      habitCap.textContent = state.isPro ? "Pro: Unlimited" : "Free: maks 5";
+      hmLock.style.display = state.isPro ? "none" : "flex";
+      hmGrid.classList.toggle("blur", !state.isPro);
+
+      habitList.innerHTML = state.habits.map(h => `
+        <div class="item">
+          <label class="row" style="cursor:pointer;">
+            <input type="checkbox" ${h.done ? "checked" : ""} onchange="toggleH(${h.id})">
+            <span class="${h.done ? "done" : ""}" style="font-weight:700;">${h.name}</span>
+            <span class="muted">${h.progress}/${h.target} ${h.unit}</span>
+          </label>
+          <button class="btn-sm" onclick="delH(${h.id})">✕</button>
+        </div>
+      `).join("");
+
+      const done = state.habits.filter(h => h.done).length;
+      const pct = Math.round((done / (state.habits.length || 1)) * 100);
+      pctText.textContent = `${pct}%`; pctBar.style.width = `${pct}%`;
+      kpiStreak.textContent = `${state.streak}d 🔥`; kpiHabits.textContent = `${done}/${state.habits.length}`; kpiJournals.textContent = state.journals.length;
+      recapHeadline.textContent = `${state.streak} Hari Konsisten 🔥`;
+      recapSub.textContent = `Skor hari ini ${pct}% • ${state.journals.length} catatan tersimpan.`;
+
+      journalList.innerHTML = state.journals.map(j => `
+        <div class="item" style="display:block;">
+          <div class="row" style="justify-content:space-between;"><span class="muted">${j.date} • ${j.mood}</span><button class="btn-sm" onclick="delJ(${j.id})">Hapus</button></div>
+          <div style="font-weight:700;margin:4px 0;">${j.highlight}</div>
+          <div class="muted">${j.content || ""}</div>
+          <div style="margin-top:6px;">${(j.tags || []).map(t => `<span class="tag">#${t}</span>`).join("")}</div>
+        </div>
+      `).join("");
+
+      hmGrid.innerHTML = Array.from({ length: 84 }, (_, i) => {
+        const lv = (i * 5 + state.journals.length * 2) % 5;
+        return `<div class="cell ${lv ? "l" + lv : ""}"></div>`;
+      }).join("");
+
+      bookList.innerHTML = state.books.map(b => {
+        const bp = Math.min(100, Math.round((b.current / b.total) * 100));
+        return `<div class="item" style="display:block;">
+          <div class="row" style="justify-content:space-between;"><strong>${b.title}</strong><button class="btn-sm" onclick="addPage(${b.id},10)">+10 hlm</button></div>
+          <div class="muted">${b.author} • ${b.current}/${b.total} (${bp}%)</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${bp}%"></div></div>
+        </div>`;
+      }).join("");
+      saveLocal();
+    }
+
+    window.toggleH = (id) => { const h = state.habits.find(x => x.id === id); if (h) { h.done = !h.done; h.progress = h.done ? h.target : 0; render(); } };
+    window.delH = (id) => { state.habits = state.habits.filter(x => x.id !== id); render(); };
+    window.delJ = (id) => { state.journals = state.journals.filter(x => x.id !== id); render(); };
+    window.addPage = (id, n) => { const b = state.books.find(x => x.id === id); if (b) { b.current = Math.min(b.total, b.current + n); render(); } };
+    window.copyRecap = () => { navigator.clipboard?.writeText(`${recapHeadline.textContent} — ${recapSub.textContent}`); toast("Teks rekap disalin!"); };
+
+    window.exportData = (fmt) => {
+      if (!state.isPro) { toast("Export khusus Pro Rp10.000/bln!"); return goTab("pricing"); }
+      const content = fmt === "json" ? JSON.stringify(state.journals, null, 2)
+        : "date,mood,highlight\n" + state.journals.map(j => `"${j.date}","${j.mood}","${j.highlight}"`).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
+      a.download = `jurnalflow.${fmt}`; a.click();
+    };
+
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+    themeBtn.onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; render(); };
+    habitForm.onsubmit = (e) => {
+      e.preventDefault();
+      if (!state.isPro && state.habits.length >= 5) { toast("Batas 5 habit di paket Gratis."); return goTab("pricing"); }
+      state.habits.push({ id: Date.now(), name: hName.value.trim(), target: +hTarget.value || 1, unit: hUnit.value.trim() || "kali", progress: 0, done: false });
+      e.target.reset(); render();
+    };
+    journalForm.onsubmit = (e) => {
+      e.preventDefault();
+      state.journals.unshift({ id: Date.now(), date: jDate.value, mood: jMood.value, highlight: jHigh.value.trim(), tags: jTags.value.split(",").map(s => s.trim()).filter(Boolean), content: jBody.value.trim() });
+      e.target.reset(); jDate.value = today; render(); toast("Jurnal tersimpan!");
+    };
+    quickForm.onsubmit = (e) => {
+      e.preventDefault();
+      state.journals.unshift({ id: Date.now(), date: today, mood: "⚡ Cepat", highlight: qText.value.trim(), tags: ["2-menit"], content: "" });
+      state.streak += 1; closeModal("quickModal"); e.target.reset(); render(); toast("Streak bertambah 🔥");
+    };
+    bookForm.onsubmit = (e) => {
+      e.preventDefault();
+      state.books.unshift({ id: Date.now(), title: bTitle.value.trim(), author: bAuthor.value.trim(), current: +bCur.value || 0, total: +bTot.value || 1, note: bNote.value.trim() });
+      e.target.reset(); render();
+    };
+
+    jDate.value = today;
+    await loadCloudProfile();
+    render();
+  </script>
+</body>
+</html>
